@@ -3735,7 +3735,11 @@ class Set(Container[set[t.Any]]):
         if length < self._minlen or length > self._maxlen:
             self.length_error(obj, value)
 
-        return super().validate_elements(obj, value)
+        validated = super().validate_elements(obj, value)
+        # Coercion can collapse distinct input elements into the same value.
+        if validated is not None and len(validated) < self._minlen:
+            self.length_error(obj, validated)
+        return validated
 
     def set(self, obj: t.Any, value: t.Any) -> None:
         if isinstance(value, str):

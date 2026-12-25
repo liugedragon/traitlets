@@ -1708,6 +1708,22 @@ class TestSet(TraitTestBase):
         return value
 
 
+@pytest.mark.parametrize("value", [{1, "1"}, [1, "1"], (1, "1")])
+def test_set_minlen_after_element_coercion(value):
+    class A(HasTraits):
+        value = Set(CInt(), minlen=2, default_value={1, 2})
+
+    a = A()
+    with pytest.raises(TraitError):
+        a.value = value
+    assert a.value == {1, 2}
+
+    a.value = {1, "3"}
+    assert a.value == {1, 3}
+    a.value = {1, "1", 4}
+    assert a.value == {1, 4}
+
+
 class Foo:
     pass
 
